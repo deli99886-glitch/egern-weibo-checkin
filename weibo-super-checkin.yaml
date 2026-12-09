@@ -1,0 +1,49 @@
+name: "微博超话自动签到"
+description: "Safari 打开 m.weibo.cn 登录一次自动获取 Cookie，每天定时签到全部关注超话。只签到，不转评赞。"
+author: "杨思思"
+icon: "checkmark.seal.fill"
+
+compat_arguments:
+  CronExp: "30 8 * * *"
+  ENABLE_CAPTURE: "true"
+  ENABLE_SCHEDULE: "true"
+
+compat_arguments_desc: |
+  CronExp=签到时间（默认每天 08:30）
+  ENABLE_CAPTURE=自动获取 Cookie（true 开 / false 关）
+  ENABLE_SCHEDULE=每日自动签到（true 开 / false 关）
+
+env_schema:
+  ENABLE_CAPTURE:
+    name: "自动获取 Cookie"
+    description: "开启后打开 m.weibo.cn 登录即保存 Cookie；关闭后不抓 Cookie，签到仍用已存 Cookie"
+    default_value: "true"
+    options: ["true", "false"]
+  ENABLE_SCHEDULE:
+    name: "每日自动签到"
+    description: "关闭后定时任务不执行签到"
+    default_value: "true"
+    options: ["true", "false"]
+
+mitm:
+  hostnames:
+    - m.weibo.cn
+
+scriptings:
+  - http_request:
+      name: "捕获微博 Cookie"
+      match: "^https://m\\.weibo\\.cn/"
+      env:
+        ENABLE_CAPTURE: "{{{ENABLE_CAPTURE}}}"
+      script_url: "https://cdn.jsdelivr.net/gh/deli99886-glitch/egern-weibo-checkin@main/weibo-super-checkin.js?v=1"
+      timeout: 30
+      update_interval: 86400
+
+  - schedule:
+      name: "每日超话签到"
+      cron: "{{{CronExp}}}"
+      env:
+        ENABLE_SCHEDULE: "{{{ENABLE_SCHEDULE}}}"
+      script_url: "https://cdn.jsdelivr.net/gh/deli99886-glitch/egern-weibo-checkin@main/weibo-super-checkin.js?v=1"
+      timeout: 300
+      update_interval: 86400
